@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>Ashram — Go-to-Market Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&display=swap" rel="stylesheet">
+<style>
+/* =============================================
+   ПЕРЕМЕННЫЕ — редактируй здесь цвета и размеры
+   ============================================= */
+:root {
+  --clr-purple:        #7B5EA7;
+  --clr-purple-light:  #B8A9D9;
+  --clr-purple-deep:   #3D2B6E;
+  --clr-blue:          #6B8FF5;
+  --clr-blue-soft:     #A8BFFF;
+  --clr-pink:          #E8A0BF;
+  --clr-coral:         #F0896A;
+  --clr-orange:        #F5C080;
+  --clr-green:         #6DCFA8;
+
+  --bg-dark:           #110D24;
+  --bg-cool:           #0D1535;
+  --bg-light:          #F6F2FF;
+  --bg-warm:           #FFF5F0;
+
+  --glass-bg:          rgba(255,255,255,0.11);
+  --glass-border:      rgba(255,255,255,0.22);
+  --glass-blur:        18px;
+
+  --text-white:        #FFFFFF;
+  --text-muted:        rgba(255,255,255,0.60);
+  --text-dark:         #2D1F52;
+  --text-dark-sub:     #6A5A90;
+
+  --font:              'Inter', system-ui, sans-serif;
+  --track-wide:        0.12em;
+  --track-wider:       0.22em;
+
+  --slide-w:           1280px;
+  --slide-h:           720px;
+  --px:                72px;
+  --py:                56px;
+  --r-card:            20px;
+  --orb-blur:          110px;
+}
+
+/* =============================================
+   RESET
+   ============================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ul { list-style: none; }
+button { cursor: pointer; background: none; border: none; }
+
+/* =============================================
+   DECK SHELL
+   ============================================= */
+body {
+  background: #050310;
+  font-family: var(--font);
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deck {
+  position: relative;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  transform-origin: center center;
+}
+
+/* =============================================
+   SLIDE BASE
+   ============================================= */
+.slide {
+  position: absolute;
+  inset: 0;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: var(--py) var(--px);
+  opacity: 0;
+  transform: translateX(80px);
+  pointer-events: none;
+  transition: opacity .55s cubic-bezier(.4,0,.2,1), transform .55s cubic-bezier(.4,0,.2,1);
+}
+.slide.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.slide.exit-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  pointer-events: none;
+}
+
+/* =============================================
+   ORB BACKGROUNDS
+   ============================================= */
+.orbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(var(--orb-blur));
+  opacity: .75;
+}
+
+/* Aurora (dark purple) */
+[data-theme="aurora"] { background: var(--bg-dark); color: var(--text-white); }
+[data-theme="aurora"] .orb-1 { width:680px; height:680px; top:-200px; left:-120px; background: var(--clr-purple); }
+[data-theme="aurora"] .orb-2 { width:580px; height:580px; bottom:-180px; right:-100px; background: var(--clr-coral); opacity:.55; }
+[data-theme="aurora"] .orb-3 { width:420px; height:420px; top:40px; right:160px; background: var(--clr-blue); opacity:.35; }
+
+/* Cool (dark blue) */
+[data-theme="cool"] { background: var(--bg-cool); color: var(--text-white); }
+[data-theme="cool"] .orb-1 { width:700px; height:700px; top:-220px; right:-150px; background: var(--clr-blue); }
+[data-theme="cool"] .orb-2 { width:500px; height:500px; bottom:-160px; left:-80px; background: var(--clr-purple); opacity:.60; }
+[data-theme="cool"] .orb-3 { width:340px; height:340px; bottom:60px; right:280px; background: var(--clr-blue-soft); opacity:.25; }
+
+/* Soft (light lavender) */
+[data-theme="soft"] { background: var(--bg-light); color: var(--text-dark); }
+[data-theme="soft"] .orb-1 { width:600px; height:600px; top:-200px; right:-80px; background: rgba(123,94,167,.28); filter:blur(130px); }
+[data-theme="soft"] .orb-2 { width:480px; height:480px; bottom:-160px; left:-60px; background: rgba(240,137,106,.22); filter:blur(130px); }
+
+/* Warm (light pink) */
+[data-theme="warm"] { background: var(--bg-warm); color: var(--text-dark); }
+[data-theme="warm"] .orb-1 { width:560px; height:560px; top:-180px; left:-60px; background: rgba(232,160,191,.35); filter:blur(130px); }
+[data-theme="warm"] .orb-2 { width:460px; height:460px; bottom:-140px; right:-60px; background: rgba(240,137,106,.30); filter:blur(130px); }
+[data-theme="warm"] .orb-3 { width:340px; height:340px; top:100px; right:220px; background: rgba(107,143,245,.20); filter:blur(120px); }
+
+/* =============================================
+   DECORATIVE CURVES SVG
+   ============================================= */
+.curves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* =============================================
+   CONTENT LAYER
+   ============================================= */
+.content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =============================================
+   TYPOGRAPHY
+   ============================================= */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: var(--track-wider);
+  text-transform: uppercase;
+  color: var(--clr-purple-light);
+  margin-bottom: 14px;
+}
+[data-theme="soft"] .eyebrow,
+[data-theme="warm"] .eyebrow { color: var(--clr-purple); }
+
+.h1 {
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--text-white);
+}
+.h2 {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-white);
+}
+.h3 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-white);
+}
+[data-theme="soft"] .h1,
+[data-theme="soft"] .h2,
+[data-theme="soft"] .h3,
+[data-theme="warm"] .h1,
+[data-theme="warm"] .h2,
+[data-theme="warm"] .h3 { color: var(--text-dark); }
+
+.subtitle {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-top: 18px;
+}
+[data-theme="soft"] .subtitle,
+[data-theme="warm"] .subtitle { color: var(--text-dark-sub); }
+
+.accent { color: var(--clr-coral); }
+.accent-blue { color: var(--clr-blue-soft); }
+.accent-pink { color: var(--clr-pink); }
+
+.sparkle { display: inline-block; font-style: normal; }
+
+/* =============================================
+   GLASS CARD
+   ============================================= */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  padding: 28px 24px;
+}
+[data-theme="soft"] .glass,
+[data-theme="warm"] .glass {
+  background: rgba(255,255,255,0.65);
+  border-color: rgba(123,94,167,.20);
+  box-shadow: 0 4px 32px rgba(123,94,167,.10);
+}
+
+/* =============================================
+   PILL BADGE
+   ============================================= */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-white);
+}
+[data-theme="soft"] .pill,
+[data-theme="warm"] .pill {
+  border-color: rgba(123,94,167,.25);
+  background: rgba(123,94,167,.08);
+  color: var(--clr-purple);
+}
+
+/* =============================================
+   PROGRESS BAR + NAV
+   ============================================= */
+.progress-bar {
+  position: fixed;
+  bottom: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--clr-purple), var(--clr-coral));
+  transition: width .4s ease;
+  z-index: 100;
+}
+
+.deck-nav {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 100;
+  background: rgba(17,13,36,.70);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  padding: 8px 20px;
+}
+.nav-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  color: white;
+  transition: background .2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,.18); }
+.nav-btn svg { width:16px; height:16px; display:block; }
+.slide-counter {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,.70);
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--font);
+}
+
+/* =============================================
+   STATS GRID (Слайд 3)
+   ============================================= */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  flex: 1;
+  margin-top: 28px;
+}
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px 22px;
+  min-height: 180px;
+}
+.stat-card .mini-orb {
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: .5;
+}
+.stat-num {
+  font-size: 58px;
+  font-weight: 900;
+  line-height: 1;
+  color: white;
+  margin-bottom: 10px;
+  letter-spacing: -.01em;
+}
+.stat-label {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255,255,255,.70);
+}
+.stat-sub {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--clr-purple-light);
+}
+
+/* =============================================
+   LOOP DIAGRAM (Слайды 6 и 13)
+   ============================================= */
+.loop-wrap {
+  position: relative;
+  width: 360px;
+  height: 360px;
+  flex-shrink: 0;
+}
+.loop-wrap svg.loop-svg {
+  width: 100%;
+  height: 100%;
+}
+.loop-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.loop-node .dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--clr-coral);
+  box-shadow: 0 0 14px var(--clr-coral);
+}
+.loop-node .node-text {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: rgba(255,255,255,.80);
+  text-align: center;
+  max-width: 120px;
+  line-height: 1.4;
+}
+.loop-node.top    { top: -32px; left: 50%; transform: translateX(-50%); flex-direction: column-reverse; }
+.loop-node.bottom { bottom: -32px; left: 50%; transform: translateX(-50%); }
+.loop-node.left   { left: -130px; top: 50%; transform: translateY(-50%); flex-direction: row; }
+.loop-node.right  { right: -130px; top: 50%; transform: translateY(-50%); flex-direction: row-reverse; }
+.loop-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+}
+.loop-center-icon {
+  font-size: 28px;
+  color: rgba(255,255,255,.25);
+  display: block;
+}
+.loop-center-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.35);
+}
+
+/* =============================================
+   VENN DIAGRAM (Слайд 8)
+   ============================================= */
+.venn-wrap {
+  position: relative;
+  width: 420px;
+  height: 320px;
+  flex-shrink: 0;
+}
+.venn-circle {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  opacity: .55;
+  mix-blend-mode: screen;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.venn-circle .vc-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: white;
+  text-align: center;
+  max-width: 100px;
+  line-height: 1.4;
+  text-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+.vc-1 { background: var(--clr-purple); top: 0; left: 0; }
+.vc-2 { background: var(--clr-blue); top: 0; left: 90px; }
+.vc-3 { background: var(--clr-coral); top: 80px; left: 44px; }
+.venn-center {
+  position: absolute;
+  top: 88px; left: 124px;
+  z-index: 5;
+  text-align: center;
+}
+.venn-center-text {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: white;
+  text-shadow: 0 0 20px rgba(0,0,0,.8);
+}
+
+/* =============================================
+   QUADRANT DIAGRAM (Слайд 11)
+   ============================================= */
+.quad-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 640px;
+  height: 460px;
+}
+.quad-axes {
+  position: absolute;
+  inset: 0;
+}
+.quad-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  width: 100%; height: 100%;
+}
+.quad-cell {
+  border: 1px solid rgba(255,255,255,.10);
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+}
+.quad-cell-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.35);
+}
+.quad-dot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.quad-dot .qdot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.40);
+}
+.quad-dot .qdot-label {
+  font-size: 10px;
+  color: rgba(255,255,255,.55);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.quad-dot.ashram .qdot {
+  width: 18px; height: 18px;
+  background: var(--clr-coral);
+  box-shadow: 0 0 20px var(--clr-coral);
+}
+.quad-dot.ashram .qdot-label {
+  color: var(--clr-coral);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+.quad-axis-label {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.35);
+}
+
+/* =============================================
+   SWOT GRID (Слайд 18)
+   ============================================= */
+.swot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+  flex: 1;
+  margin-top: 22px;
+}
+.swot-card {
+  border-radius: var(--r-card);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.swot-letter {
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1;
+  opacity: .20;
+}
+.swot-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-top: -6px;
+}
+.swot-list li {
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(255,255,255,.75);
+  padding-left: 14px;
+  position: relative;
+}
+.swot-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: rgba(255,255,255,.30);
+}
+.swot-s { background: rgba(109,207,168,.12); border: 1px solid rgba(109,207,168,.25); }
+.swot-s .swot-letter, .swot-s .swot-title { color: var(--clr-green); }
+.swot-w { background: rgba(240,137,106,.12); border: 1px solid rgba(240,137,106,.25); }
+.swot-w .swot-letter, .swot-w .swot-title { color: var(--clr-coral); }
+.swot-o { background: rgba(107,143,245,.12); border: 1px solid rgba(107,143,245,.25); }
+.swot-o .swot-letter, .swot-o .swot-title { color: var(--clr-blue); }
+.swot-t { background: rgba(232,160,191,.12); border: 1px solid rgba(232,160,191,.25); }
+.swot-t .swot-letter, .swot-t .swot-title { color: var(--clr-pink); }
+
+/* =============================================
+   TIMELINE (Слайд 21)
+   ============================================= */
+.timeline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  flex: 1;
+  margin-top: 36px;
+  position: relative;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: 60px;
+  right: 60px;
+  height: 1px;
+  border-top: 1px dashed rgba(255,255,255,.20);
+}
+.phase-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  padding: 0 12px;
+}
+.phase-num {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: white;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+.phase-1 .phase-num { background: var(--clr-purple); box-shadow: 0 0 24px var(--clr-purple); }
+.phase-2 .phase-num { background: var(--clr-blue); box-shadow: 0 0 24px var(--clr-blue); }
+.phase-3 .phase-num { background: var(--clr-coral); box-shadow: 0 0 24px var(--clr-coral); }
+.phase-card {
+  width: 100%;
+  text-align: left;
+  padding: 18px 20px;
+}
+.phase-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: white;
+  margin-bottom: 4px;
+}
+.phase-goal {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.45);
+  margin-bottom: 12px;
+}
+.phase-list li {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(255,255,255,.70);
+  padding-left: 12px;
+  position: relative;
+  margin-bottom: 4px;
+}
+.phase-list li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: rgba(255,255,255,.40);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* =============================================
+   MARKET LANES (Слайд 19)
+   ============================================= */
+.lanes {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+  margin-top: 24px;
+}
+.lane {
+  border-radius: var(--r-card);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lane-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  display: inline-block;
+  width: fit-content;
+}
+.lane-flag { font-size: 32px; }
+.lane-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: white;
+  line-height: 1.1;
+}
+.lane-metric {
+  font-size: 13px;
+  color: rgba(255,255,255,.65);
+  line-height: 1.5;
+}
+.lane-metric strong { color: white; }
+.lane-1 { background: rgba(123,94,167,.18); border: 1px solid rgba(123,94,167,.35); }
+.lane-1 .lane-badge { background: var(--clr-purple); color: white; }
+.lane-2 { background: rgba(107,143,245,.12); border: 1px solid rgba(107,143,245,.25); }
+.lane-2 .lane-badge { background: var(--clr-blue); color: white; }
+.lane-3 { background: rgba(240,137,106,.12); border: 1px solid rgba(240,137,106,.25); }
+.lane-3 .lane-badge { background: var(--clr-coral); color: white; }
+
+/* =============================================
+   BULLET LIST
+   ============================================= */
+.bullet-list li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(255,255,255,.80);
+  margin-bottom: 14px;
+}
+[data-theme="soft"] .bullet-list li,
+[data-theme="warm"] .bullet-list li { color: var(--text-dark-sub); }
+.bullet-list li .bi {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.20);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+[data-theme="soft"] .bullet-list li .bi,
+[data-theme="warm"] .bullet-list li .bi {
+  background: rgba(123,94,167,.12);
+  border-color: rgba(123,94,167,.25);
+}
+
+/* =============================================
+   COMPARISON TABLE (Слайд 12)
+   ============================================= */
+.comp-table {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+.comp-row {
+  display: grid;
+  grid-template-columns: 180px 1fr 1fr 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.comp-header .comp-cell {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.40);
+  padding: 8px 12px;
+}
+.comp-cell {
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: rgba(255,255,255,.70);
+  background: rgba(255,255,255,.05);
+  line-height: 1.4;
+}
+.comp-row.ashram-row .comp-cell {
+  background: rgba(123,94,167,.22);
+  border: 1px solid rgba(123,94,167,.40);
+  color: white;
+  font-weight: 600;
+}
+.comp-row.ashram-row .comp-cell:first-child {
+  color: var(--clr-purple-light);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: .08em;
+}
+
+/* =============================================
+   UGC / CONTENT STRATEGY (Слайд 20)
+   ============================================= */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 18px;
+  flex: 1;
+  margin-top: 24px;
+}
+.content-card {
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.content-card-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+.content-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: white;
+}
+.content-card-list li {
+  font-size: 12px;
+  color: rgba(255,255,255,.70);
+  line-height: 1.6;
+  padding-left: 12px;
+  position: relative;
+}
+.content-card-list li::before {
+  content: '·';
+  position: absolute; left: 0;
+  color: rgba(255,255,255,.35);
+  font-size: 16px; line-height: 1.3;
+}
+
+/* =============================================
+   VALUE PROPS (Слайд 15)
+   ============================================= */
+.pillars {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 18px;
+  flex: 1;
+  margin-top: 28px;
+}
+.pillar {
+  padding: 30px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.pillar-orb {
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  opacity: .25;
+  filter: blur(55px);
+}
+.pillar-icon { font-size: 32px; line-height: 1; position: relative; }
+.pillar-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: white;
+  position: relative;
+}
+.pillar-list { position: relative; }
+.pillar-list li {
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(255,255,255,.72);
+  margin-bottom: 8px;
+  padding-left: 14px;
+  position: relative;
+}
+.pillar-list li::before {
+  content: '—';
+  position: absolute; left: 0;
+  color: rgba(255,255,255,.30);
+}
+
+/* =============================================
+   IMAGE PLACEHOLDER
+   ============================================= */
+.img-placeholder {
+  border-radius: var(--r-card);
+  border: 2px dashed rgba(255,255,255,.20);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(255,255,255,.35);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  padding: 20px;
+  background: rgba(255,255,255,.04);
+}
+.img-placeholder .ph-icon { font-size: 32px; opacity: .5; }
+[data-theme="soft"] .img-placeholder,
+[data-theme="warm"] .img-placeholder {
+  border-color: rgba(123,94,167,.25);
+  color: rgba(123,94,167,.50);
+  background: rgba(123,94,167,.05);
+}
+
+/* =============================================
+   DIFF FROM COMPETITORS (Слайд 17: ASHRAM vs)
+   ============================================= */
+.vs-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.vs-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.10);
+}
+.vs-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,.40);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  width: 120px;
+  padding-top: 1px;
+}
+.vs-text { font-size: 13px; color: rgba(255,255,255,.80); line-height: 1.5; }
+
+/* =============================================
+   PERSONA CARDS (Слайд 17)
+   ============================================= */
+.persona-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+  margin-top: 24px;
+}
+.persona {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.persona-emoji { font-size: 28px; line-height: 1; }
+.persona-name { font-size: 16px; font-weight: 800; color: white; }
+.persona-age { font-size: 12px; color: rgba(255,255,255,.45); letter-spacing: .05em; }
+.persona-desc { font-size: 13px; color: rgba(255,255,255,.72); line-height: 1.5; }
+.persona-quote { font-size: 12px; font-style: italic; color: var(--clr-purple-light); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ===== СЛАЙД 1: ОБЛОЖКА ===== -->
+  <!-- Чтобы изменить заголовок, отредактируй текст внутри тегов h1/p ниже -->
+  <section class="slide active" data-theme="aurora" id="slide-1">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <svg class="curves" viewBox="0 0 1280 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-50 200 Q 300 80 640 300 T 1350 180" stroke="white" stroke-width="1" opacity="0.12"/>
+      <path d="M-50 520 Q 400 400 750 520 T 1350 400" stroke="white" stroke-width="1" opacity="0.08"/>
+    </svg>
+    <div class="content" style="flex-direction:row; align-items:center; justify-content:space-between;">
+      <div style="max-width:580px;">
+        <!-- Eyebrow label -->
+        <div class="eyebrow" style="color:var(--clr-purple-light);">✦ Go-To-Market Strategy 2025</div>
+        <!-- Главный заголовок -->
+        <h1 class="h1" style="font-size:88px; margin-bottom:8px;">ASHRAM</h1>
+        <!-- Подзаголовок продукта -->
+        <p style="font-size:22px; font-weight:300; color:rgba(255,255,255,.60); letter-spacing:.06em; margin-bottom:32px;">A living 3D world to enter and reset</p>
+        <!-- Три пилюли-теги продукта -->
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="pill">Immersive Wellness</span>
+          <span class="pill">Anti-Scrolling</span>
+          <span class="pill">Spatial Audio</span>
+        </div>
+      </div>
+      <!-- Место для изображения/скриншота приложения -->
+      <!-- Чтобы вставить картинку: замени div ниже на <img src="ПУТЬ_К_КАРТИНКЕ.jpg" style="height:480px; border-radius:44px;"> -->
+      <div class="img-placeholder" style="width:240px; height:480px; border-radius:44px; border-radius:52px;">
+        <div class="ph-icon">📱</div>
+        <div>Скриншот<br>приложения</div>
+        <div style="font-size:10px; opacity:.7;">src="ваша_картинка.jpg"</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 2: ПРОБЛЕМА ===== -->
+  <section class="slide" data-theme="soft" id="slide-2">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <svg class="curves" viewBox="0 0 1280 720" fill="none">
+      <path d="M 0 600 Q 500 450 900 580 T 1350 480" stroke="#7B5EA7" stroke-width="1" opacity="0.12"/>
+    </svg>
+    <div class="content" style="justify-content:center; align-items:flex-start; max-width:860px;">
+      <div class="eyebrow">Проблема</div>
+      <!-- Основная цитата-проблема -->
+      <h2 class="h2" style="font-size:42px; color:var(--text-dark); line-height:1.25; font-weight:800; text-transform:none;">
+        Скроллинг перестал быть досугом — он стал рефлекторной реакцией на любой дискомфорт.
+      </h2>
+      <p style="font-size:24px; font-weight:400; color:var(--clr-purple); margin-top:28px; line-height:1.4;">
+        Это не лень. Это поведенческий кризис глобального масштаба.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 3: СТАТИСТИКА ===== -->
+  <section class="slide" data-theme="cool" id="slide-3">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Масштаб проблемы</div>
+      <!-- Заголовок слайда -->
+      <h2 class="h2" style="font-size:34px;">Тренд на осознание когнитивной нагрузки</h2>
+      <!-- 4 карточки со статистикой — редактируй цифры и подписи -->
+      <div class="stats-grid">
+        <div class="stat-card glass">
+          <div class="mini-orb" style="background:var(--clr-purple);"></div>
+          <div class="stat-num">73%</div>
+          <div class="stat-label">взрослых американцев ежедневно используют соцсети</div>
+          <div class="stat-sub">253M человек только в США</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="mini-orb" style="background:var(--clr-blue);"></div>
+          <div class="stat-num">4–6ч</div>
+          <div class="stat-label">в день средний человек проводит в соцсетях</div>
+          <div class="stat-sub">30–40% — бессознательный скроллинг</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="mini-orb" style="background:var(--clr-coral);"></div>
+          <div class="stat-num" style="font-size:36px; line-height:1.2;">Doom&shy;scrolling</div>
+          <div class="stat-label">зафиксирован Кембриджским словарём как поведенческая норма</div>
+          <div class="stat-sub">«Brain rot» — культурный мем Gen Z</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="mini-orb" style="background:var(--clr-pink);"></div>
+          <div class="stat-num">6 сек</div>
+          <div class="stat-label">среднестатистический пользователь TikTok переключается на новый контент</div>
+          <div class="stat-sub">Каждые 6 секунд</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 4: ОКНО ВОЗМОЖНОСТЕЙ ===== -->
+  <section class="slide" data-theme="cool" id="slide-4">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="content" style="flex-direction:row; gap:60px;">
+      <div style="flex:0 0 380px;">
+        <div class="eyebrow">Окно возможностей</div>
+        <h2 class="h2" style="font-size:36px; line-height:1.2;">Уникальный момент для запуска</h2>
+        <p class="subtitle" style="font-size:15px; margin-top:16px;">
+          Сочетание культурных, технологических и регуляторных трендов создаёт идеальные условия прямо сейчас.
+        </p>
+      </div>
+      <!-- Список трендов — редактируй тексты li -->
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+        <ul class="bullet-list">
+          <li>
+            <span class="bi">🏥</span>
+            <span><strong style="color:white;">WHO & Corporate Wellness</strong> — профессиональное выгорание признано официальным синдромом; корпоративный wellness растёт как сегмент</span>
+          </li>
+          <li>
+            <span class="bi">🧠</span>
+            <span><strong style="color:white;">ADHD-awareness</strong> — самодиагностика ADHD выросла на сотни процентов за 2020–2024; огромная аудитория ищет инструменты для фокуса</span>
+          </li>
+          <li>
+            <span class="bi">📲</span>
+            <span><strong style="color:white;">Short-form fatigue</strong> — Gen Z начинает осознанно ограничивать TikTok; запросы «digital detox» и «dopamine detox» кратно выросли</span>
+          </li>
+          <li>
+            <span class="bi">⚖️</span>
+            <span><strong style="color:white;">Регуляторное давление</strong> — законы об ограничении соцсетей для несовершеннолетних в США и Австралии → рост осознанности у взрослых</span>
+          </li>
+          <li>
+            <span class="bi">📈</span>
+            <span><strong style="color:white;">iOS-монетизация на пике</strong> — 3.6 млрд загрузок Health & Fitness в 2024 (+6% YoY); США забирают >50% глобального consumer spending</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 5: НАУКА ===== -->
+  <section class="slide" data-theme="soft" id="slide-5">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="content" style="flex-direction:row; gap:48px; align-items:center;">
+      <div style="flex:0 0 320px; text-align:center;">
+        <div class="eyebrow" style="text-align:left;">Научная база</div>
+        <div style="font-size:80px; font-weight:900; color:var(--clr-purple); line-height:1;">2024</div>
+        <div style="font-size:13px; font-weight:700; color:var(--clr-purple); letter-spacing:.12em; text-transform:uppercase; margin-bottom:20px;">PLOS ONE & Scientific Reports</div>
+        <div class="glass" style="text-align:left; padding:18px 20px;">
+          <div style="font-size:11px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; color:var(--clr-purple); margin-bottom:10px;">Effect size</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <div style="font-size:11px; color:var(--text-dark-sub); margin-bottom:3px;">Снижение усталости</div>
+              <div style="height:6px; background:rgba(123,94,167,.15); border-radius:3px;"><div style="height:100%; width:35%; background:var(--clr-purple); border-radius:3px;"></div></div>
+              <div style="font-size:11px; font-weight:700; color:var(--clr-purple); margin-top:2px;">d = 0.35</div>
+            </div>
+            <div>
+              <div style="font-size:11px; color:var(--text-dark-sub); margin-bottom:3px;">Повышение бодрости</div>
+              <div style="height:6px; background:rgba(123,94,167,.15); border-radius:3px;"><div style="height:100%; width:36%; background:var(--clr-blue); border-radius:3px;"></div></div>
+              <div style="font-size:11px; font-weight:700; color:var(--clr-blue); margin-top:2px;">d = 0.36</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1; display:flex; flex-direction:column; gap:18px;">
+        <div>
+          <div class="eyebrow">&nbsp;</div>
+          <h2 class="h2" style="font-size:30px; color:var(--text-dark); text-transform:none; font-weight:700; line-height:1.3;">Что говорит наука о когнитивных паузах</h2>
+          <p style="font-size:15px; color:var(--text-dark-sub); line-height:1.6; margin-top:12px;">
+            Мета-анализ (PLOS ONE, 2024): микро-паузы до 10 минут статистически значимо снижают усталость и повышают бодрость.
+          </p>
+          <p style="font-size:15px; color:var(--clr-coral); line-height:1.6; margin-top:10px; font-weight:600;">
+            Но: социальный скроллинг как «микропауза» не восстанавливает полностью — особенно по параметру fatigue.
+          </p>
+        </div>
+        <div class="glass">
+          <div style="font-size:11px; font-weight:700; letter-spacing:.10em; text-transform:uppercase; color:var(--clr-purple); margin-bottom:10px;">Что работает лучше скроллинга</div>
+          <ul style="list-style:none;">
+            <li style="font-size:14px; color:var(--text-dark-sub); padding:4px 0 4px 18px; position:relative;">
+              <span style="position:absolute; left:0; color:var(--clr-purple);">✦</span> Nature-exposure
+            </li>
+            <li style="font-size:14px; color:var(--text-dark-sub); padding:4px 0 4px 18px; position:relative;">
+              <span style="position:absolute; left:0; color:var(--clr-purple);">✦</span> Structured sensory break с чётким концом
+            </li>
+            <li style="font-size:14px; color:var(--text-dark-sub); padding:4px 0 4px 18px; position:relative;">
+              <span style="position:absolute; left:0; color:var(--clr-purple);">✦</span> Аудио-визуальный ретрит с ощущением завершённости
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 6: ПЕТЛЯ СКРОЛЛИНГА ===== -->
+  <section class="slide" data-theme="aurora" id="slide-6">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content" style="flex-direction:row; align-items:center; gap:60px;">
+      <div style="flex:0 0 420px;">
+        <div class="eyebrow">Поведенческий паттерн</div>
+        <h2 class="h2" style="font-size:34px; line-height:1.2;">Петля скроллинга — почему она не ломается сама</h2>
+        <p class="subtitle" style="font-size:15px; margin-top:16px;">
+          Пользователь не выходит из скролла по собственной воле. Петля самоподдерживается через мгновенный дофамин.
+        </p>
+      </div>
+      <!-- SVG диаграмма петли скроллинга -->
+      <div style="flex:1; display:flex; align-items:center; justify-content:center; position:relative;">
+        <div class="loop-wrap" style="width:400px; height:400px;">
+          <svg class="loop-svg" viewBox="0 0 400 400" fill="none">
+            <circle cx="200" cy="200" r="155" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <circle cx="200" cy="200" r="155" stroke="url(#loopGrad1)" stroke-width="2" stroke-dasharray="4 8" opacity="0.5"/>
+            <defs>
+              <linearGradient id="loopGrad1" x1="0" y1="0" x2="400" y2="400">
+                <stop offset="0%" stop-color="#7B5EA7"/>
+                <stop offset="100%" stop-color="#F0896A"/>
+              </linearGradient>
+            </defs>
+            <!-- Animated dot -->
+            <circle r="7" fill="#F0896A" opacity="0.9">
+              <animateMotion dur="6s" repeatCount="indefinite">
+                <mpath href="#loop-path-1"/>
+              </animateMotion>
+            </circle>
+            <path id="loop-path-1" d="M 200 45 A 155 155 0 1 1 199.5 45"/>
+          </svg>
+          <!-- Nodes -->
+          <div class="loop-node top">
+            <div class="dot" style="background:var(--clr-coral); box-shadow:0 0 14px var(--clr-coral);"></div>
+            <div class="node-text">Дискомфорт / Усталость</div>
+          </div>
+          <div class="loop-node right">
+            <div class="dot" style="background:var(--clr-purple-light); box-shadow:0 0 14px var(--clr-purple-light);"></div>
+            <div class="node-text">Тяга к скроллингу</div>
+          </div>
+          <div class="loop-node bottom">
+            <div class="dot" style="background:var(--clr-blue); box-shadow:0 0 14px var(--clr-blue);"></div>
+            <div class="node-text">Быстрый дофамин</div>
+          </div>
+          <div class="loop-node left">
+            <div class="dot" style="background:var(--clr-pink); box-shadow:0 0 14px var(--clr-pink);"></div>
+            <div class="node-text">Рост тревоги без завершения</div>
+          </div>
+          <div class="loop-center">
+            <span class="loop-center-icon">↺</span>
+            <span class="loop-center-label">Петля</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 7: ИНСАЙТ ===== -->
+  <section class="slide" data-theme="aurora" id="slide-7">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content" style="justify-content:center; align-items:center; text-align:center;">
+      <div style="font-size:18px; font-weight:400; letter-spacing:.25em; text-transform:uppercase; color:rgba(255,255,255,.35); margin-bottom:32px;">КЛЮЧЕВОЙ ИНСАЙТ</div>
+      <!-- Главный текст-инсайт -->
+      <h1 class="h1" style="font-size:64px; max-width:900px; line-height:1.15; text-transform:none; font-weight:800;">
+        Категории «anti-scrolling experience» не существует.
+      </h1>
+      <h1 class="h1" style="font-size:80px; color:var(--clr-coral); margin-top:16px; text-transform:none;">Пока.</h1>
+      <p style="font-size:18px; color:rgba(255,255,255,.45); margin-top:40px; letter-spacing:.06em;">
+        ✦ &nbsp; Именно здесь появляется Ashram &nbsp; ✦
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 8: ПОЗИЦИЯ НА РЫНКЕ ===== -->
+  <section class="slide" data-theme="cool" id="slide-8">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content" style="flex-direction:row; gap:48px; align-items:center;">
+      <div style="flex:0 0 440px;">
+        <div class="eyebrow">Рыночная позиция</div>
+        <h2 class="h2" style="font-size:34px; line-height:1.2;">Ashram на пересечении трёх взрывных трендов</h2>
+        <p class="subtitle" style="font-size:14px; margin-top:14px;">Каждый — большой рынок. Вместе — идеальный момент для создания новой категории.</p>
+        <div style="display:flex; gap:14px; margin-top:24px; align-items:flex-start;">
+          <div class="glass" style="flex:1; text-align:center; padding:16px;">
+            <div style="font-size:28px; font-weight:900; color:var(--clr-coral);">24.3%</div>
+            <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.08em; margin-top:4px;">CAGR digital detox</div>
+          </div>
+          <div class="glass" style="flex:1; text-align:center; padding:16px;">
+            <div style="font-size:28px; font-weight:900; color:var(--clr-blue-soft);">12.4%</div>
+            <div style="font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.08em; margin-top:4px;">CAGR meditation apps</div>
+          </div>
+        </div>
+        <p style="font-size:13px; color:rgba(255,255,255,.50); margin-top:12px;">
+          Мы занимаем самый быстрорастущий субсегмент
+        </p>
+      </div>
+      <!-- Диаграмма Венна -->
+      <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+        <div style="position:relative; isolation:isolate;">
+          <div class="venn-wrap">
+            <div class="venn-circle vc-1">
+              <span class="vc-label">Wellness<br>Tech</span>
+            </div>
+            <div class="venn-circle vc-2">
+              <span class="vc-label">Immersive<br>Experience</span>
+            </div>
+            <div class="venn-circle vc-3">
+              <span class="vc-label">Habit<br>Replacement</span>
+            </div>
+            <div class="venn-center">
+              <div class="venn-center-text">ASHRAM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 9: SAM — РЫНКИ ===== -->
+  <section class="slide" data-theme="warm" id="slide-9">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Целевые рынки (SAM)</div>
+      <h2 class="h2" style="font-size:34px; color:var(--text-dark);">США · Канада · Австралия</h2>
+      <!-- 3 карточки рынков — редактируй цифры и описания -->
+      <div class="lanes">
+        <div class="lane lane-1">
+          <div class="lane-flag">🇺🇸</div>
+          <div class="lane-badge">Приоритет #1</div>
+          <div class="lane-title">United States</div>
+          <div class="lane-metric"><strong>$12.78 млрд</strong> — Wellness Apps Северная Америка (2025)</div>
+          <div class="lane-metric"><strong>iOS 63%</strong> — доля рынка; высшая корреляция с подписочной конверсией</div>
+          <div class="lane-metric"><strong>>50%</strong> глобального consumer spending в Health & Fitness</div>
+          <div class="lane-metric">Максимальный объём + культура self-improvement + TikTok-first discovery</div>
+        </div>
+        <div class="lane lane-2">
+          <div class="lane-flag">🇨🇦</div>
+          <div class="lane-badge">Приоритет #2</div>
+          <div class="lane-title">Canada</div>
+          <div class="lane-metric"><strong>iOS 65%</strong> — самая высокая доля среди трёх рынков</div>
+          <div class="lane-metric">Дешёвый CAC, похожее поведение — легче тестировать гипотезы</div>
+          <div class="lane-metric">Английский язык — контент без адаптации</div>
+        </div>
+        <div class="lane lane-3">
+          <div class="lane-flag">🇦🇺</div>
+          <div class="lane-badge">Приоритет #3</div>
+          <div class="lane-title">Australia</div>
+          <div class="lane-metric"><strong>$30.4M → $88M</strong> к 2030 (CAGR 18.6%)</div>
+          <div class="lane-metric"><strong>iOS 63%</strong> — высокая платёжеспособность</div>
+          <div class="lane-metric">Лучший soft-launch рынок для теста гипотез</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 10: КОНКУРЕНЦИЯ ===== -->
+  <section class="slide" data-theme="soft" id="slide-10">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="content" style="justify-content:center; align-items:flex-start; max-width:840px;">
+      <div class="eyebrow">Конкурентный ландшафт</div>
+      <h2 class="h2" style="font-size:40px; color:var(--text-dark); text-transform:none; font-weight:400; line-height:1.3;">
+        На рынке есть блокировщики и есть медитации.
+      </h2>
+      <h2 class="h2" style="font-size:44px; color:var(--clr-purple); text-transform:none; font-weight:800; line-height:1.3; margin-top:12px;">
+        Но нет продукта, который заменяет скроллинг.
+      </h2>
+      <!-- Три категории частичных замен -->
+      <div style="display:flex; gap:14px; margin-top:32px; flex-wrap:wrap;">
+        <div class="glass" style="padding:14px 20px; display:flex; align-items:center; gap:10px;">
+          <span style="font-size:18px; opacity:.5;">✗</span>
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--clr-purple); text-transform:uppercase; letter-spacing:.08em;">Screen Blockers</div>
+            <div style="font-size:12px; color:var(--text-dark-sub); margin-top:2px;">Борьба, а не замещение</div>
+          </div>
+        </div>
+        <div class="glass" style="padding:14px 20px; display:flex; align-items:center; gap:10px;">
+          <span style="font-size:18px; opacity:.5;">✗</span>
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--clr-purple); text-transform:uppercase; letter-spacing:.08em;">Meditation Apps</div>
+            <div style="font-size:12px; color:var(--text-dark-sub); margin-top:2px;">Требуют навыка медитации</div>
+          </div>
+        </div>
+        <div class="glass" style="padding:14px 20px; display:flex; align-items:center; gap:10px;">
+          <span style="font-size:18px; opacity:.5;">✗</span>
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--clr-purple); text-transform:uppercase; letter-spacing:.08em;">Ambient Music</div>
+            <div style="font-size:12px; color:var(--text-dark-sub); margin-top:2px;">Нет визуального якоря</div>
+          </div>
+        </div>
+      </div>
+      <div class="eyebrow" style="margin-top:32px; font-size:16px; font-weight:700; letter-spacing:.08em; text-transform:none; color:var(--clr-purple);">
+        Прямых конкурентов нет — есть частичные замены.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 11: КОНКУРЕНТНАЯ МАТРИЦА ===== -->
+  <section class="slide" data-theme="cool" id="slide-11">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="content" style="flex-direction:row; gap:48px; align-items:center;">
+      <div style="flex:0 0 320px;">
+        <div class="eyebrow">Конкурентная матрица</div>
+        <h2 class="h2" style="font-size:32px; line-height:1.2;">Ashram занимает пустой квадрант</h2>
+        <p class="subtitle" style="font-size:14px; margin-top:14px;">
+          Активное вовлечение + осознанный опыт — эту нишу не занял никто.
+        </p>
+      </div>
+      <!-- Квадрантная матрица -->
+      <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+        <div class="quad-wrap" style="width:580px; height:440px;">
+          <!-- Оси -->
+          <svg style="position:absolute; inset:0; width:100%; height:100%; z-index:1;" viewBox="0 0 580 440">
+            <line x1="290" y1="0" x2="290" y2="440" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <line x1="0" y1="220" x2="580" y2="220" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          </svg>
+          <!-- Подписи осей -->
+          <div class="quad-axis-label" style="top:4px; left:50%; transform:translateX(-50%);">← Осознанный</div>
+          <div class="quad-axis-label" style="bottom:4px; left:50%; transform:translateX(-50%);">Неосознанный →</div>
+          <div class="quad-axis-label" style="left:6px; top:50%; transform:translateY(-50%) rotate(-90deg); transform-origin:center; white-space:nowrap; left:-10px;">Пассивный ←</div>
+          <div class="quad-axis-label" style="right:0px; top:50%; transform:translateY(-50%) rotate(90deg); transform-origin:center; white-space:nowrap;">→ Активный</div>
+          <!-- Квадранты -->
+          <div class="quad-grid" style="position:relative; z-index:0;">
+            <div class="quad-cell" style="border-color:rgba(255,255,255,.07);"><span class="quad-cell-label">Пассивный +<br>Осознанный</span></div>
+            <div class="quad-cell" style="border-color:rgba(255,255,255,.07); background:rgba(240,137,106,.06);"><span class="quad-cell-label" style="color:rgba(240,137,106,.5);">Активный +<br>Осознанный ✦</span></div>
+            <div class="quad-cell" style="border-color:rgba(255,255,255,.07);"><span class="quad-cell-label">Пассивный +<br>Неосознанный</span></div>
+            <div class="quad-cell" style="border-color:rgba(255,255,255,.07);"><span class="quad-cell-label">Активный +<br>Неосознанный</span></div>
+          </div>
+          <!-- Точки конкурентов -->
+          <div class="quad-dot" style="position:absolute; top:35%; left:18%; z-index:3;">
+            <div class="qdot"></div>
+            <div class="qdot-label">Calm / Headspace</div>
+          </div>
+          <div class="quad-dot" style="position:absolute; top:25%; left:28%; z-index:3;">
+            <div class="qdot"></div>
+            <div class="qdot-label">Endel / Portal</div>
+          </div>
+          <div class="quad-dot" style="position:absolute; top:65%; left:55%; z-index:3;">
+            <div class="qdot"></div>
+            <div class="qdot-label">TikTok / Instagram</div>
+          </div>
+          <div class="quad-dot" style="position:absolute; top:40%; left:12%; z-index:3;">
+            <div class="qdot"></div>
+            <div class="qdot-label">Screen Blockers</div>
+          </div>
+          <!-- ASHRAM точка — в пустом квадранте, верхний правый -->
+          <div class="quad-dot ashram" style="position:absolute; top:18%; left:70%; z-index:4;">
+            <div class="qdot"></div>
+            <div class="qdot-label">ASHRAM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 12: ОТЛИЧИЯ ===== -->
+  <section class="slide" data-theme="cool" id="slide-12">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Принципиальные отличия</div>
+      <h2 class="h2" style="font-size:30px;">Ashram — иммерсивный micro-reset инструмент</h2>
+      <!-- Таблица сравнения — редактируй ячейки -->
+      <div class="comp-table">
+        <div class="comp-row comp-header">
+          <div class="comp-cell" style="background:none;"></div>
+          <div class="comp-cell" style="background:none;">Формат</div>
+          <div class="comp-cell" style="background:none;">Длина</div>
+          <div class="comp-cell" style="background:none;">Технология</div>
+          <div class="comp-cell" style="background:none;">Момент использования</div>
+        </div>
+        <div class="comp-row ashram-row">
+          <div class="comp-cell">ASHRAM</div>
+          <div class="comp-cell">Структурированные journeys с началом, серединой и концом</div>
+          <div class="comp-cell">5–7 минут (micro-break zone)</div>
+          <div class="comp-cell">3D + пространственный звук</div>
+          <div class="comp-cell">Триггер «я опять скроллю» → один тап</div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell" style="color:rgba(255,255,255,.45);">Calm / Headspace</div>
+          <div class="comp-cell">Медитации с инструктором</div>
+          <div class="comp-cell">10–20+ минут</div>
+          <div class="comp-cell">Аудио + текст</div>
+          <div class="comp-cell">Проактивная сессия</div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell" style="color:rgba(255,255,255,.45);">Endel / Portal</div>
+          <div class="comp-cell">Бесконечный фоновый звук</div>
+          <div class="comp-cell">Нет конца</div>
+          <div class="comp-cell">Генеративное аудио</div>
+          <div class="comp-cell">Фон для работы</div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-cell" style="color:rgba(255,255,255,.45);">Screen Blockers</div>
+          <div class="comp-cell">Блокировка приложений</div>
+          <div class="comp-cell">—</div>
+          <div class="comp-cell">OS-уровень</div>
+          <div class="comp-cell">Превентивный</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 13: ПЕТЛЯ ЗАМЕЩЕНИЯ ===== -->
+  <section class="slide" data-theme="aurora" id="slide-13">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1" style="background:var(--clr-blue);"></div>
+      <div class="orb orb-2" style="background:var(--clr-purple);"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content" style="flex-direction:row; align-items:center; gap:60px;">
+      <div style="flex:0 0 380px;">
+        <div class="eyebrow">Решение</div>
+        <h2 class="h2" style="font-size:32px; line-height:1.2;">Петля замещения деструктивной привычки</h2>
+        <div style="display:flex; flex-direction:column; gap:12px; margin-top:24px;">
+          <div class="glass" style="padding:14px 18px; display:flex; gap:12px; align-items:center;">
+            <div style="width:32px; height:32px; border-radius:50%; background:var(--clr-coral); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">1</div>
+            <span style="font-size:14px; color:rgba(255,255,255,.85);">Осознание: «я опять скроллю»</span>
+          </div>
+          <div class="glass" style="padding:14px 18px; display:flex; gap:12px; align-items:center;">
+            <div style="width:32px; height:32px; border-radius:50%; background:var(--clr-blue); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">2</div>
+            <span style="font-size:14px; color:rgba(255,255,255,.85);">Один тап → Ashram открывается мгновенно</span>
+          </div>
+          <div class="glass" style="padding:14px 18px; display:flex; gap:12px; align-items:center;">
+            <div style="width:32px; height:32px; border-radius:50%; background:var(--clr-purple); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">3</div>
+            <span style="font-size:14px; color:rgba(255,255,255,.85);">5–7 минут иммерсивного experience с концом</span>
+          </div>
+          <div class="glass" style="padding:14px 18px; display:flex; gap:12px; align-items:center;">
+            <div style="width:32px; height:32px; border-radius:50%; background:var(--clr-green); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">✓</div>
+            <span style="font-size:14px; color:rgba(255,255,255,.85);">Reset: ощущение завершённости, ясности, контроля</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+        <div class="loop-wrap" style="width:380px; height:380px;">
+          <svg class="loop-svg" viewBox="0 0 400 400" fill="none">
+            <circle cx="200" cy="200" r="155" stroke="rgba(255,255,255,0.10)" stroke-width="1.5"/>
+            <circle cx="200" cy="200" r="155" stroke="url(#loopGrad2)" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.6"/>
+            <defs>
+              <linearGradient id="loopGrad2" x1="0" y1="0" x2="400" y2="400">
+                <stop offset="0%" stop-color="#6B8FF5"/>
+                <stop offset="100%" stop-color="#6DCFA8"/>
+              </linearGradient>
+            </defs>
+            <circle r="7" fill="#6DCFA8" opacity="0.9">
+              <animateMotion dur="7s" repeatCount="indefinite">
+                <mpath href="#loop-path-2"/>
+              </animateMotion>
+            </circle>
+            <path id="loop-path-2" d="M 200 45 A 155 155 0 1 1 199.5 45"/>
+          </svg>
+          <div class="loop-node top">
+            <div class="dot" style="background:var(--clr-coral); box-shadow:0 0 14px var(--clr-coral);"></div>
+            <div class="node-text">Дискомфорт</div>
+          </div>
+          <div class="loop-node right">
+            <div class="dot" style="background:var(--clr-blue); box-shadow:0 0 14px var(--clr-blue);"></div>
+            <div class="node-text">Открытие Ashram</div>
+          </div>
+          <div class="loop-node bottom">
+            <div class="dot" style="background:var(--clr-green); box-shadow:0 0 14px var(--clr-green);"></div>
+            <div class="node-text">Состояние потока</div>
+          </div>
+          <div class="loop-node left">
+            <div class="dot" style="background:var(--clr-purple-light); box-shadow:0 0 14px var(--clr-purple-light);"></div>
+            <div class="node-text">Спокойствие и ясность</div>
+          </div>
+          <div class="loop-center">
+            <span class="loop-center-icon">✦</span>
+            <span class="loop-center-label">Reset</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 14: ПОЗИЦИОНИРОВАНИЕ ===== -->
+  <section class="slide" data-theme="aurora" id="slide-14">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <svg class="curves" viewBox="0 0 1280 720" fill="none">
+      <path d="M 0 360 Q 320 160 640 360 T 1280 360" stroke="white" stroke-width="1" opacity="0.10"/>
+      <path d="M 0 380 Q 320 580 640 380 T 1280 380" stroke="white" stroke-width="1" opacity="0.07"/>
+    </svg>
+    <div class="content" style="justify-content:center; align-items:center; text-align:center;">
+      <div style="font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:rgba(255,255,255,.30); margin-bottom:20px;">НОВАЯ КАТЕГОРИЯ</div>
+      <!-- Логотип/название бренда -->
+      <h1 class="h1" style="font-size:100px; letter-spacing:.20em; font-weight:900;">ASHRAM</h1>
+      <!-- Ключевое позиционирование -->
+      <div style="margin-top:24px;">
+        <p style="font-size:20px; font-weight:300; color:rgba(255,255,255,.55); letter-spacing:.05em; margin-bottom:10px;">Первый продукт в категории</p>
+        <p style="font-size:36px; font-weight:800; background:linear-gradient(90deg, var(--clr-blue-soft), var(--clr-pink), var(--clr-coral)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:.04em;">
+          Immersive Anti-Scrolling Experience
+        </p>
+      </div>
+      <!-- 4 ключевых НЕ-конкурента -->
+      <div style="display:flex; gap:12px; margin-top:36px; justify-content:center; flex-wrap:wrap;">
+        <span class="pill" style="border-color:rgba(255,255,255,.12);">не Meditation App</span>
+        <span class="pill" style="border-color:rgba(255,255,255,.12);">не Music / Endel</span>
+        <span class="pill" style="border-color:rgba(255,255,255,.12);">не Screen Blocker</span>
+        <span class="pill" style="border-color:rgba(255,255,255,.12);">не Passive Portal</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 15: VALUE PROPOSITIONS ===== -->
+  <section class="slide" data-theme="warm" id="slide-15">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Ценностные предложения</div>
+      <h2 class="h2" style="font-size:32px; color:var(--text-dark);">Категория и ключевые value propositions</h2>
+      <!-- 3 столпа — редактируй иконку, заголовок и пункты -->
+      <div class="pillars">
+        <div class="pillar glass">
+          <div class="pillar-orb" style="background:var(--clr-purple);"></div>
+          <div class="pillar-icon">🌀</div>
+          <div class="pillar-title" style="color:var(--clr-purple);">Immersive Anti-Scrolling</div>
+          <ul class="pillar-list">
+            <li style="color:var(--text-dark-sub);">Прямая поведенческая альтернатива скроллингу</li>
+            <li style="color:var(--text-dark-sub);">3D-среда конкурирует с лентой по привлекательности</li>
+            <li style="color:var(--text-dark-sub);">Структурированный опыт с завершением</li>
+          </ul>
+        </div>
+        <div class="pillar glass">
+          <div class="pillar-orb" style="background:var(--clr-blue);"></div>
+          <div class="pillar-icon">⚡</div>
+          <div class="pillar-title" style="color:var(--clr-blue);">Rapid Mental Reset</div>
+          <ul class="pillar-list">
+            <li style="color:var(--text-dark-sub);">5–7 минут — научно обоснованный micro-break</li>
+            <li style="color:var(--text-dark-sub);">Снижение усталости, повышение бодрости</li>
+            <li style="color:var(--text-dark-sub);">Не нужно уметь медитировать — среда работает сама</li>
+          </ul>
+        </div>
+        <div class="pillar glass">
+          <div class="pillar-orb" style="background:var(--clr-coral);"></div>
+          <div class="pillar-icon">✨</div>
+          <div class="pillar-title" style="color:var(--clr-coral);">Immersive Wellness</div>
+          <ul class="pillar-list">
+            <li style="color:var(--text-dark-sub);">Пространственный звук + 3D-визуальный якорь</li>
+            <li style="color:var(--text-dark-sub);">Сенсорное технологическое преимущество</li>
+            <li style="color:var(--text-dark-sub);">Ощущение ясности, контроля, завершённости</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 16: GTM ФИЛОСОФИЯ ===== -->
+  <section class="slide" data-theme="aurora" id="slide-16">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content" style="flex-direction:row; align-items:center; gap:60px;">
+      <div style="flex:1;">
+        <div class="eyebrow">Философия Go-to-Market</div>
+        <!-- Главная цитата GTM -->
+        <h1 class="h1" style="font-size:56px; text-transform:none; font-weight:800; line-height:1.15; margin-bottom:16px;">
+          Ashram нельзя объяснить.
+        </h1>
+        <h1 class="h1" style="font-size:56px; text-transform:none; color:var(--clr-coral); font-weight:900; line-height:1.15;">
+          Его нужно показать.
+        </h1>
+        <p class="subtitle" style="font-size:16px; margin-top:24px; max-width:500px;">
+          Традиционный маркетинг не работает для этого продукта. Единственный способ продать Ashram — дать человеку почувствовать его.
+        </p>
+        <div style="display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;">
+          <span class="pill">Demo First</span>
+          <span class="pill">Creator-Led</span>
+          <span class="pill">Show Don't Tell</span>
+          <span class="pill">UGC → Paid</span>
+        </div>
+      </div>
+      <div class="img-placeholder" style="width:220px; height:440px; border-radius:44px; flex-shrink:0;">
+        <div class="ph-icon">📱</div>
+        <div>Видео / скрин<br>в приложении</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 17: АУДИТОРИЯ ===== -->
+  <section class="slide" data-theme="warm" id="slide-17">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Аудитория</div>
+      <h2 class="h2" style="font-size:30px; color:var(--text-dark);">Ashram решает одну проблему для разных людей</h2>
+      <!-- 4 персоны — редактируй описания -->
+      <div class="persona-grid">
+        <div class="persona glass">
+          <div class="persona-emoji">💻</div>
+          <div class="persona-name" style="color:var(--clr-purple);">The Burnout Professional</div>
+          <div class="persona-age" style="color:var(--text-dark-sub);">28–40 лет, US/CA/AU</div>
+          <div class="persona-desc" style="color:var(--text-dark-sub);">Осознаёт выгорание, ищет инструменты для восстановления. Использует приложения для продуктивности. Проблема скроллинга — реальная, признанная.</div>
+          <div class="persona-quote" style="color:var(--clr-purple);">«Я не хочу медитировать, я хочу просто выдохнуть»</div>
+        </div>
+        <div class="persona glass">
+          <div class="persona-emoji">⚡</div>
+          <div class="persona-name" style="color:var(--clr-blue);">The ADHD-Aware</div>
+          <div class="persona-age" style="color:var(--text-dark-sub);">22–35 лет, TikTok-first</div>
+          <div class="persona-desc" style="color:var(--text-dark-sub);">Самодиагностированный или подтверждённый ADHD. Знает, что соцсети усиливают симптомы. Активно ищет «tools for focus».</div>
+          <div class="persona-quote" style="color:var(--clr-blue);">«Мне нужно что-то, что выключит голову»</div>
+        </div>
+        <div class="persona glass">
+          <div class="persona-emoji">🌿</div>
+          <div class="persona-name" style="color:var(--clr-coral);">The Conscious Gen Z</div>
+          <div class="persona-age" style="color:var(--text-dark-sub);">18–26 лет, digital native</div>
+          <div class="persona-desc" style="color:var(--text-dark-sub);">Осознанно ограничивает TikTok. Делает dopamine detox. Делится опытом — потенциальный UGC-создатель.</div>
+          <div class="persona-quote" style="color:var(--clr-coral);">«Я устала от бесконечного потока»</div>
+        </div>
+        <div class="persona glass">
+          <div class="persona-emoji">🧘</div>
+          <div class="persona-name" style="color:var(--clr-green);">The Wellness Enthusiast</div>
+          <div class="persona-age" style="color:var(--text-dark-sub);">25–45 лет, premium iOS</div>
+          <div class="persona-desc" style="color:var(--text-dark-sub);">Уже платит за Calm / Headspace. Открыт к новым wellness-форматам. Высокая платёжеспособность.</div>
+          <div class="persona-quote" style="color:var(--clr-green);">«Классическая медитация — это скучно»</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 18: SWOT ===== -->
+  <section class="slide" data-theme="cool" id="slide-18">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">SWOT Анализ</div>
+      <!-- SWOT сетка — редактируй пункты в каждом квадранте -->
+      <div class="swot-grid">
+        <div class="swot-card swot-s">
+          <div class="swot-letter">S</div>
+          <div class="swot-title">Сильные стороны</div>
+          <ul class="swot-list">
+            <li>Пионер категории — первопроходческое преимущество</li>
+            <li>Сенсорное технологическое преимущество среди конкурентов</li>
+            <li>Поведенческое попадание в момент потребности</li>
+            <li>Макро-тренд на борьбу со скроллингом</li>
+            <li>Есть научная база — Micro-breaks, Closure design</li>
+          </ul>
+        </div>
+        <div class="swot-card swot-w">
+          <div class="swot-letter">W</div>
+          <div class="swot-title">Слабые стороны</div>
+          <ul class="swot-list">
+            <li>Comprehension gap — сложно понять без объяснения</li>
+            <li>Зависимость от наушников = ситуационный барьер</li>
+            <li>Нулевой brand recognition в трёх Tier-1 рынках</li>
+            <li>Habit formation barrier — ценность накапливается не сразу</li>
+            <li>Конкурент «просто положить телефон»</li>
+          </ul>
+        </div>
+        <div class="swot-card swot-o">
+          <div class="swot-letter">O</div>
+          <div class="swot-title">Возможности</div>
+          <ul class="swot-list">
+            <li>Первый в «Immersive Anti-Scrolling» до прихода крупных игроков</li>
+            <li>ADHD community play — стать «приложением ADHD-аудитории»</li>
+            <li>UGC-контент среди wellness-инфлюенсеров</li>
+            <li>iOS consumer spending на пике</li>
+          </ul>
+        </div>
+        <div class="swot-card swot-t">
+          <div class="swot-letter">T</div>
+          <div class="swot-title">Угрозы</div>
+          <ul class="swot-list">
+            <li>Крупные игроки (Calm, Headspace) могут скопировать формат</li>
+            <li>Зависимость от алгоритмов соцсетей для discovery</li>
+            <li>Высокие требования к hardware (наушники, мощный GPU)</li>
+            <li>Экономический спад → снижение premium-подписок</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 19: GTM ПЛАН ===== -->
+  <section class="slide" data-theme="cool" id="slide-19">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Go-to-Market</div>
+      <h2 class="h2" style="font-size:30px;">UGC + Owned/Paid → даём ощущение → демонстрация → «I tried this» эффект</h2>
+      <!-- 3 рынка — редактируй описания -->
+      <div class="lanes">
+        <div class="lane lane-1">
+          <div class="lane-flag">🇺🇸</div>
+          <div class="lane-badge">Приоритет #1</div>
+          <div class="lane-title">United States</div>
+          <div class="lane-metric">Максимальный объём + культура self-improvement</div>
+          <div class="lane-metric"><strong>TikTok-first</strong> discovery стратегия</div>
+          <div class="lane-metric">Viral angles: anti-scroll, ADHD, «5 min reset»</div>
+          <div class="lane-metric">Paid whitelisting после нахождения working angle</div>
+        </div>
+        <div class="lane lane-2">
+          <div class="lane-flag">🇨🇦</div>
+          <div class="lane-badge">Приоритет #2</div>
+          <div class="lane-title">Canada</div>
+          <div class="lane-metric">Дешёвый CAC, похожее поведение</div>
+          <div class="lane-metric"><strong>Тест гипотез</strong> перед US-масштабированием</div>
+          <div class="lane-metric">Те же UGC-сценарии, что и для США</div>
+        </div>
+        <div class="lane lane-3">
+          <div class="lane-flag">🇦🇺</div>
+          <div class="lane-badge">Приоритет #3</div>
+          <div class="lane-title">Australia</div>
+          <div class="lane-metric">Высокая платёжеспособность</div>
+          <div class="lane-metric"><strong>Soft-launch</strong> для теста продуктовых гипотез</div>
+          <div class="lane-metric">CAGR 18.6% → $88M к 2030</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 20: КОНТЕНТ-СТРАТЕГИЯ ===== -->
+  <section class="slide" data-theme="warm" id="slide-20">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Контент-стратегия</div>
+      <h2 class="h2" style="font-size:30px; color:var(--text-dark);">UGC Content System — тестирование форматов</h2>
+      <!-- 3 колонки контентной стратегии — редактируй -->
+      <div class="content-grid">
+        <div class="content-card glass">
+          <div class="content-card-icon">🎯</div>
+          <div class="content-card-title" style="color:var(--clr-purple);">Viral Angles</div>
+          <ul class="content-card-list">
+            <li style="color:var(--text-dark-sub);">«Anti-scroll» — я заменил TikTok на это</li>
+            <li style="color:var(--text-dark-sub);">«ADHD hack» — наконец-то могу выключить голову</li>
+            <li style="color:var(--text-dark-sub);">«5 min reset» — перерыв, который реально работает</li>
+            <li style="color:var(--text-dark-sub);">«Brain rot cure» — детокс для перегруженного мозга</li>
+            <li style="color:var(--text-dark-sub);">«Dopamine detox» — осознанная альтернатива</li>
+          </ul>
+        </div>
+        <div class="content-card glass">
+          <div class="content-card-icon">📹</div>
+          <div class="content-card-title" style="color:var(--clr-blue);">UGC Сценарии</div>
+          <ul class="content-card-list">
+            <li style="color:var(--text-dark-sub);">«Try with me» — creator пробует прямо в видео</li>
+            <li style="color:var(--text-dark-sub);">Before/after состояние до и после сессии</li>
+            <li style="color:var(--text-dark-sub);">Reaction на первый запуск 3D-среды</li>
+            <li style="color:var(--text-dark-sub);">Productivity routine — Ashram как часть дня</li>
+            <li style="color:var(--text-dark-sub);">Screen time сравнение до/после недели</li>
+          </ul>
+        </div>
+        <div class="content-card glass">
+          <div class="content-card-icon">🤝</div>
+          <div class="content-card-title" style="color:var(--clr-coral);">Типы Криэйторов</div>
+          <ul class="content-card-list">
+            <li style="color:var(--text-dark-sub);"><strong style="color:var(--text-dark);">Nano (1–10k)</strong> — высокое доверие, дёшево</li>
+            <li style="color:var(--text-dark-sub);"><strong style="color:var(--text-dark);">Micro (10–100k)</strong> — баланс охвата и доверия</li>
+            <li style="color:var(--text-dark-sub);"><strong style="color:var(--text-dark);">ADHD/productivity niche</strong> — целевая аудитория</li>
+            <li style="color:var(--text-dark-sub);"><strong style="color:var(--text-dark);">Wellness creators</strong> — тёплая аудитория</li>
+            <li style="color:var(--text-dark-sub);">Whitelisting лучших angles → Paid</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СЛАЙД 21: ФАЗЫ / РОАДМАП ===== -->
+  <section class="slide" data-theme="cool" id="slide-21">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">Этапы работ</div>
+      <h2 class="h2" style="font-size:30px;">Roadmap запуска</h2>
+      <!-- 3 фазы — редактируй задачи в каждой -->
+      <div class="timeline">
+        <div class="phase-col phase-1">
+          <div class="phase-num">1</div>
+          <div class="phase-card glass">
+            <div class="phase-title" style="color:var(--clr-purple-light);">Phase 1 — Подготовка</div>
+            <div class="phase-goal">Цель: инфраструктура тестов</div>
+            <ul class="phase-list">
+              <li>Собрать 10–15 viral angles (коммуникационные гипотезы)</li>
+              <li>Прописать 5–7 UGC-сценариев</li>
+              <li>Подготовить onboarding в продукте</li>
+              <li>Создать tracking: UTM, creator links, referral codes</li>
+              <li>Настроить аналитику и атрибуцию</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase-col phase-2">
+          <div class="phase-num">2</div>
+          <div class="phase-card glass">
+            <div class="phase-title" style="color:var(--clr-blue-soft);">Phase 2 — Сбор базы</div>
+            <div class="phase-goal">Цель: пул тестовых creators</div>
+            <ul class="phase-list">
+              <li>Найти 50–100 creators</li>
+              <li>Сегментировать: nano / micro / niche ADHD</li>
+              <li>Tier 1: идеально (10–15 чел.)</li>
+              <li>Tier 2: тестовые (30–50 чел.)</li>
+              <li>Tier 3: запас</li>
+            </ul>
+          </div>
+        </div>
+        <div class="phase-col phase-3">
+          <div class="phase-num">3</div>
+          <div class="phase-card glass">
+            <div class="phase-title" style="color:var(--clr-coral);">Phase 3 — Тесты</div>
+            <div class="phase-goal">Цель: найти working angle</div>
+            <ul class="phase-list">
+              <li>Whitelisting — отбор работающих каналов</li>
+              <li>Repost в бренд-аккаунт</li>
+              <li>Повторные ролики с тем же viral angle</li>
+              <li>Paid amplification лучших UGC</li>
+              <li>Итерация по результатам CAC / CVR</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /deck -->
+
+<!-- НАВИГАЦИЯ -->
+<nav class="deck-nav" id="deck-nav">
+  <button class="nav-btn" id="btn-prev" aria-label="Предыдущий слайд">
+    <svg viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="slide-counter"><span id="cur">1</span><span style="opacity:.35;"> / </span><span id="tot">21</span></div>
+  <button class="nav-btn" id="btn-next" aria-label="Следующий слайд">
+    <svg viewBox="0 0 16 16" fill="none"><path d="M6 12l4-4-4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</nav>
+
+<div class="progress-bar" id="progress" style="width:4.76%;"></div>
+
+<script>
+// =============================================
+// НАВИГАЦИЯ — не нужно менять этот код
+// =============================================
+const slides = document.querySelectorAll('.slide');
+const total  = slides.length;
+let cur = 0;
+
+document.getElementById('tot').textContent = total;
+
+function goTo(n) {
+  const prev = cur;
+  cur = Math.max(0, Math.min(total - 1, n));
+  if (prev === cur) return;
+  slides[prev].classList.remove('active');
+  slides[prev].classList.add('exit-left');
+  setTimeout(() => slides[prev].classList.remove('exit-left'), 600);
+  slides[cur].classList.add('active');
+  document.getElementById('cur').textContent = cur + 1;
+  document.getElementById('progress').style.width = ((cur + 1) / total * 100).toFixed(2) + '%';
+}
+
+document.getElementById('btn-next').addEventListener('click', () => goTo(cur + 1));
+document.getElementById('btn-prev').addEventListener('click', () => goTo(cur - 1));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown')  goTo(cur + 1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')    goTo(cur - 1);
+});
+
+// Свайп на тачскрине
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 48) goTo(dx < 0 ? cur + 1 : cur - 1);
+}, { passive: true });
+
+// Масштаб под размер экрана (16:9 → любой размер)
+function scale() {
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  document.getElementById('deck').style.transform = 'scale(' + s + ')';
+}
+window.addEventListener('resize', scale);
+scale();
+</script>
+</body>
+</html>
